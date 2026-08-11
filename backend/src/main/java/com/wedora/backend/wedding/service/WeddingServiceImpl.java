@@ -44,22 +44,46 @@ public class WeddingServiceImpl implements IWeddingService {
 
     @Override
     @Transactional
-    public WeddingResponse createWedding(Long currentUserId, CreateWeddingRequest request) {
+    public WeddingResponse createWedding(Long currentUserId, CreateWeddingRequest request, MultipartFile coupleAvatar) {
+        if (coupleAvatar != null) {
+            imageStorageSupport.validateImage(coupleAvatar);
+        }
+
         User currentUser = getUserById(currentUserId);
         Wedding wedding = weddingMapper.toEntity(request);
 
         wedding.setCreatedBy(currentUser);
 
-        Wedding savedWedding = weddingRepository.save(wedding);
+        Wedding savedWedding = weddingRepository.saveAndFlush(wedding);
+        ImageUploadResult uploadedImage = null;
 
-        WeddingMember ownerMember = new WeddingMember();
-        ownerMember.setWedding(savedWedding);
-        ownerMember.setUser(currentUser);
-        ownerMember.setRole(MemberRole.OWNER);
+        try {
+            if (coupleAvatar != null) {
+                uploadedImage = cloudinaryImageService.upload(
+                        coupleAvatar,
+                        buildCoupleAvatarFolder(savedWedding.getId())
+                );
 
-        weddingMemberRepository.save(ownerMember);
+                savedWedding.setCoupleAvatarUrl(uploadedImage.url());
+                savedWedding.setCoupleAvatarPublicId(uploadedImage.publicId());
+            }
 
-        return weddingMapper.toResponse(savedWedding, MemberRole.OWNER);
+            WeddingMember ownerMember = new WeddingMember();
+            ownerMember.setWedding(savedWedding);
+            ownerMember.setUser(currentUser);
+            ownerMember.setRole(MemberRole.OWNER);
+
+            weddingMemberRepository.saveAndFlush(ownerMember);
+            Wedding completedWedding = weddingRepository.saveAndFlush(savedWedding);
+
+            return weddingMapper.toResponse(completedWedding, MemberRole.OWNER);
+        } catch (RuntimeException exception) {
+            if (uploadedImage != null) {
+                imageStorageSupport.deleteImageSafely(uploadedImage.publicId());
+            }
+
+            throw exception;
+        }
     }
 
     @Override

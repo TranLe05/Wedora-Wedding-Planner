@@ -9,7 +9,7 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.List;
 
 public interface IWeddingService {
-    WeddingResponse createWedding(Long currentUserId, CreateWeddingRequest request);
+    WeddingResponse createWedding(Long currentUserId, CreateWeddingRequest request, MultipartFile coupleAvatar);
 
     List<WeddingResponse> getMyWeddings(Long currentUserId);
 

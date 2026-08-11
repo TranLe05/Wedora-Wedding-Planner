@@ -23,12 +23,23 @@ import java.util.List;
 public class WeddingController {
     private final IWeddingService weddingService;
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<WeddingResponse> createWedding(
             @AuthenticationPrincipal CustomUserPrincipal principal,
             @Valid @RequestBody CreateWeddingRequest request
     ) {
-        WeddingResponse response = weddingService.createWedding(principal.getUserId(), request);
+        WeddingResponse response = weddingService.createWedding(principal.getUserId(), request, null);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<WeddingResponse> createWeddingWithCoupleAvatar(
+            @AuthenticationPrincipal CustomUserPrincipal principal,
+            @Valid @RequestPart("request") CreateWeddingRequest request,
+            @RequestPart(value = "coupleAvatar", required = false) MultipartFile coupleAvatar
+    ) {
+        WeddingResponse response = weddingService.createWedding(principal.getUserId(), request, coupleAvatar);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }

@@ -33,16 +33,26 @@ public class ImageStorageSupport {
         }
 
         try (ImageInputStream input = ImageIO.createImageInputStream(image.getInputStream())) {
+            if (input == null) {
+                throw unsupportedImage();
+            }
+
             Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
 
             if (!readers.hasNext()) {
                 throw unsupportedImage();
             }
 
-            String format = readers.next().getFormatName().toLowerCase(Locale.ROOT);
+            ImageReader reader = readers.next();
 
-            if (!ALLOWED_FORMATS.contains(format)) {
-                throw unsupportedImage();
+            try {
+                String format = reader.getFormatName().toLowerCase(Locale.ROOT);
+
+                if (!ALLOWED_FORMATS.contains(format)) {
+                    throw unsupportedImage();
+                }
+            } finally {
+                reader.dispose();
             }
         } catch (IOException exception) {
             throw unsupportedImage();
