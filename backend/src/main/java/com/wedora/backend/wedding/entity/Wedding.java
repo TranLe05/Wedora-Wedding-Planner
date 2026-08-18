@@ -59,4 +59,8 @@ public class Wedding extends BaseEntity {
 
     @Column(name = "couple_avatar_public_id", length = 255)
     private String coupleAvatarPublicId;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
 }

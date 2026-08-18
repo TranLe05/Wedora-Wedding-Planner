@@ -22,6 +22,7 @@ public class TaskMapper {
                 task.getDeadline(),
                 task.getStatus(),
                 task.getNote(),
+                task.getVersion(),
                 task.getCreatedAt(),
                 task.getUpdatedAt()
         );

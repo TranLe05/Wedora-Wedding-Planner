@@ -49,4 +49,8 @@ public class Guest extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String note;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
 }

@@ -50,6 +50,7 @@ public class WeddingMapper {
                 wedding.getCreatedBy().getId(),
                 wedding.getCreatedBy().getFullName(),
                 myRole,
+                wedding.getVersion(),
                 wedding.getCreatedAt(),
                 wedding.getUpdatedAt()
         );

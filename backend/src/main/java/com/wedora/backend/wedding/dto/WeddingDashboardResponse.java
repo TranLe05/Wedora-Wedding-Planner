@@ -7,6 +7,7 @@ import java.time.LocalDate;
 
 public record WeddingDashboardResponse(
         Long weddingId,
+        Long weddingVersion,
         String weddingName,
         LocalDate weddingDate,
         long daysUntilWedding,

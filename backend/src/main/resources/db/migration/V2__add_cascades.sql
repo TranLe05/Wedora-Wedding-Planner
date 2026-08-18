@@ -1,7 +1,3 @@
-ALTER TABLE weddings
-    ADD COLUMN wedding_time TIME(6) NULL AFTER wedding_date;
-
-
 ALTER TABLE wedding_members
 DROP FOREIGN KEY fk_wedding_members_wedding;
 
@@ -35,10 +31,6 @@ ALTER TABLE tasks
         FOREIGN KEY (assigned_member_id) REFERENCES wedding_members(id)
             ON DELETE SET NULL;
 
-ALTER TABLE tasks
-    ADD COLUMN priority VARCHAR(20) NOT NULL DEFAULT 'MEDIUM' AFTER category,
-
-CREATE INDEX idx_tasks_wedding_category ON tasks (wedding_id, category);
 
 ALTER TABLE budget_items
 DROP FOREIGN KEY fk_budget_items_wedding;

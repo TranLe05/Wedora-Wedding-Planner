@@ -39,4 +39,8 @@ public class GuestGroup extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String description;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
 }

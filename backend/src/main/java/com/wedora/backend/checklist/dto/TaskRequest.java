@@ -28,6 +28,8 @@ public record TaskRequest(
         TaskStatus status,
 
         @Size(max = 5000)
-        String note
+        String note,
+
+        Long version
 ) {
 }

@@ -55,4 +55,8 @@ public class OnlineInvitation extends BaseEntity {
 
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
+
+    @Version
+    @Column(nullable = false)
+    private Long version;
 }

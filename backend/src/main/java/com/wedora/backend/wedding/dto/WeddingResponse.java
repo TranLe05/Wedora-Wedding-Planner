@@ -20,6 +20,7 @@ public record WeddingResponse(
         Long createdById,
         String createdByName,
         MemberRole myRole,
+        Long version,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {

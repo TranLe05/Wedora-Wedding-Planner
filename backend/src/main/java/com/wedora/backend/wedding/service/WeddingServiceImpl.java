@@ -7,6 +7,7 @@ import com.wedora.backend.wedding.dto.WeddingResponse;
 import com.wedora.backend.wedding.dto.WeddingDashboardResponse;
 import com.wedora.backend.checklist.entity.TaskStatus;
 import com.wedora.backend.checklist.repository.TaskRepository;
+import com.wedora.backend.budget.repository.BudgetItemRepository;
 import com.wedora.backend.wedding.entity.Wedding;
 import com.wedora.backend.user.entity.User;
 import com.wedora.backend.membership.entity.MemberRole;
@@ -28,6 +29,8 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 @Service
 @RequiredArgsConstructor
@@ -41,6 +44,7 @@ public class WeddingServiceImpl implements IWeddingService {
     private final ImageStorageSupport imageStorageSupport;
     private final WeddingAccessService weddingAccessService;
     private final TaskRepository taskRepository;
+    private final BudgetItemRepository budgetItemRepository;
 
     @Override
     @Transactional
@@ -113,13 +117,25 @@ public class WeddingServiceImpl implements IWeddingService {
         WeddingMember membership = weddingAccessService.requireMember(weddingId, currentUserId);
         long totalTasks = taskRepository.countByWeddingId(weddingId);
         long completedTasks = taskRepository.countByWeddingIdAndStatus(weddingId, TaskStatus.DONE);
-        int progress = totalTasks == 0 ? 0 : (int) Math.round(completedTasks * 100.0 / totalTasks);
+        long canceledTasks = taskRepository.countByWeddingIdAndStatus(weddingId, TaskStatus.CANCELED);
+        long activeTasks = totalTasks - canceledTasks;
+        int progress = activeTasks == 0 ? 0 : (int) Math.round(completedTasks * 100.0 / activeTasks);
         long days = Math.max(0, ChronoUnit.DAYS.between(LocalDate.now(), wedding.getWeddingDate()));
+        BigDecimal totalBudget = wedding.getTotalBudget() == null ? BigDecimal.ZERO : wedding.getTotalBudget();
 
         return new WeddingDashboardResponse(
-                weddingId, wedding.getWeddingName(), wedding.getWeddingDate(), days, membership.getRole(),
-                weddingMemberRepository.countByWeddingId(weddingId), totalTasks, completedTasks, progress,
-                wedding.getTotalBudget(), wedding.getGuestCountEst()
+                weddingId,
+                wedding.getVersion(),
+                wedding.getWeddingName(),
+                wedding.getWeddingDate(),
+                days,
+                membership.getRole(),
+                weddingMemberRepository.countByWeddingId(weddingId),
+                totalTasks,
+                completedTasks,
+                progress,
+                totalBudget,
+                wedding.getGuestCountEst()
         );
     }
 
@@ -130,6 +146,7 @@ public class WeddingServiceImpl implements IWeddingService {
         Wedding wedding = weddingAccessService.getWeddingEntityById(weddingId);
         WeddingMember membership = weddingAccessService.requireEditor(weddingId, currentUserId);
 
+        requireCurrentVersion(wedding, request.version());
         weddingMapper.updateEntity(request, wedding);
 
         Wedding savedWedding = weddingRepository.save(wedding);
@@ -205,6 +222,15 @@ public class WeddingServiceImpl implements IWeddingService {
         imageStorageSupport.deleteImageSafely(coupleAvatarPublicId);
     }
 
+    private void requireCurrentVersion(Wedding wedding, Long requestedVersion) {
+        if (requestedVersion == null || !requestedVersion.equals(wedding.getVersion())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Kế hoạch cưới vừa được thành viên khác cập nhật. Vui lòng tải lại dữ liệu"
+            );
+        }
+    }
+
     private User getUserById(Long userId) {
         if (userId == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Người dùng chưa đăng nhập");
@@ -215,5 +241,9 @@ public class WeddingServiceImpl implements IWeddingService {
 
     private String buildCoupleAvatarFolder(Long weddingId) {
         return "wedding-planner/weddings/" + weddingId + "/couple-avatar";
+    }
+
+    private BigDecimal zeroIfNull(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
     }
 }

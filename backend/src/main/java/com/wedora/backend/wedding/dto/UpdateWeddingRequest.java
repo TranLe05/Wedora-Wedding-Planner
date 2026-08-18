@@ -31,7 +31,10 @@ public record UpdateWeddingRequest(
 
         @Min(value = 0, message = "Số lượng khách mời dự kiến không được nhỏ hơn 0")
         @Max(value = 100000, message = "Số lượng khách mời dự kiến không được vượt quá 100000")
-        Integer guestCountEst
+        Integer guestCountEst,
+
+        @NotNull(message = "Phiên bản dữ liệu không được để trống")
+        Long version
 ) {
         @AssertTrue(message = "Giờ cưới không được nằm trong quá khứ")
         public boolean isValidWeddingDateTime() {

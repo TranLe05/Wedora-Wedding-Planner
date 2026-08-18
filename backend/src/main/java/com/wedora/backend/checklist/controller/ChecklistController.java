@@ -83,9 +83,10 @@ public class ChecklistController {
     public ResponseEntity<Void> delete(
             @PathVariable Long weddingId,
             @PathVariable Long taskId,
+            @RequestParam Long version,
             @AuthenticationPrincipal CustomUserPrincipal principal
     ){
-        service.delete(weddingId, taskId, principal.getUserId());
+        service.delete(weddingId, taskId, principal.getUserId(), version);
         return ResponseEntity.noContent().build();
     }
 }

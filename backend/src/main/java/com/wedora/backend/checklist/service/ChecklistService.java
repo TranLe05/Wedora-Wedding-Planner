@@ -86,6 +86,7 @@ public class ChecklistService {
     public TaskResponse update(Long weddingId, Long taskId, Long userId, TaskRequest request) {
         weddingAccessService.requireEditor(weddingId, userId);
         Task task = requireTask(weddingId, taskId);
+        requireCurrentVersion(task, request.version());
         apply(task, request, weddingId);
 
         return taskMapper.toResponse(taskRepository.save(task));
@@ -95,15 +96,18 @@ public class ChecklistService {
     public TaskResponse updateStatus(Long weddingId, Long taskId, Long userId, TaskStatusRequest request) {
         weddingAccessService.requireEditor(weddingId, userId);
         Task task=requireTask(weddingId, taskId);
+        requireCurrentVersion(task, request.version());
         task.setStatus(request.status());
 
         return taskMapper.toResponse(taskRepository.save(task));
     }
 
     @Transactional
-    public void delete(Long weddingId, Long taskId, Long userId) {
+    public void delete(Long weddingId, Long taskId, Long userId, Long version) {
         weddingAccessService.requireEditor(weddingId, userId);
-        taskRepository.delete(requireTask(weddingId, taskId));
+        Task task = requireTask(weddingId, taskId);
+        requireCurrentVersion(task, version);
+        taskRepository.delete(task);
     }
 
     private void apply(Task task, TaskRequest request, Long weddingId) {
@@ -126,6 +130,15 @@ public class ChecklistService {
     private Task requireTask(Long weddingId,Long id) {
         return taskRepository.findById(id).filter(t -> t.getWedding().getId().equals(weddingId)).orElseThrow(() -> new ResourceNotFoundException("Công việc", id));
 
+    }
+
+    private void requireCurrentVersion(Task task, Long requestedVersion) {
+        if (requestedVersion == null || !requestedVersion.equals(task.getVersion())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT,
+                    "Công việc vừa được thành viên khác cập nhật. Vui lòng tải lại dữ liệu"
+            );
+        }
     }
 
     private long count(Long weddingId,TaskStatus status) {

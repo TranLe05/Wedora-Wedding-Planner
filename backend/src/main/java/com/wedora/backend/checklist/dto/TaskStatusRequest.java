@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotNull;
 
 public record TaskStatusRequest(
         @NotNull
-        TaskStatus status
+        TaskStatus status,
+
+        @NotNull(message = "Phiên bản dữ liệu không được để trống")
+        Long version
 ) {
 }

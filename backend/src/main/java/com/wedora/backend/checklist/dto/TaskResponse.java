@@ -17,6 +17,7 @@ public record TaskResponse(
         LocalDate deadline,
         TaskStatus status,
         String note,
+        Long version,
         LocalDateTime createdAt,
         LocalDateTime updatedAt
 ) {
