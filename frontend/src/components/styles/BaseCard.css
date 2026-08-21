@@ -1,0 +1,23 @@
+.base-card {
+  color: var(--card-foreground);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-card);
+}
+
+.base-card--none {
+  padding: 0;
+}
+
+.base-card--sm {
+  padding: 1rem;
+}
+
+.base-card--md {
+  padding: 1.5rem;
+}
+
+.base-card--lg {
+  padding: 2rem;
+}
