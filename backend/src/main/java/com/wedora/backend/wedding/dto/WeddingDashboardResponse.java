@@ -17,7 +17,8 @@ public record WeddingDashboardResponse(
         long completedTasks,
         int checklistProgressPercent,
         BigDecimal totalBudget,
-        Integer guestCountEst
+        Integer guestCountEst,
+        String coupleAvatarUrl
 ) {
 
 }

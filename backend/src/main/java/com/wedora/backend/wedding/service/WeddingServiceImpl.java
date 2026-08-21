@@ -135,7 +135,8 @@ public class WeddingServiceImpl implements IWeddingService {
                 completedTasks,
                 progress,
                 totalBudget,
-                wedding.getGuestCountEst()
+                wedding.getGuestCountEst(),
+                wedding.getCoupleAvatarUrl()
         );
     }
 
