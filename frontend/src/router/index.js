@@ -1,32 +1,41 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import MainLayout from '@/components/layouts/MainLayout.vue'
+import InvitationEditorView from '@/features/invitation/views/InvitationEditorView.vue'
+import PublicInvitationView from '@/features/invitation/views/PublicInvitationView.vue'
 
 const routes = [
   {
     path: '/',
-    redirect: '/welcome'
+    redirect: '/welcome',
   },
 
   {
     path: '/register',
     name: 'register',
     component: () => import('@/features/auth/views/RegisterView.vue'),
-    meta: { guestOnly: true }
+    meta: { guestOnly: true },
   },
 
   {
     path: '/login',
     name: 'login',
     component: () => import('@/features/auth/views/LoginView.vue'),
-    meta: { guestOnly: true }
+    meta: { guestOnly: true },
   },
 
   {
     path: '/weddings/create',
     name: 'create-wedding',
     component: () => import('@/features/weddings/views/CreateWeddingView.vue'),
-    meta: { requiresAuth: true }
+    meta: { requiresAuth: true },
+  },
+
+  {
+    path: '/invite/:slug',
+    name: 'PublicInvitation',
+    component: PublicInvitationView,
+    meta: { requiresAuth: false },
   },
 
   {
@@ -37,19 +46,55 @@ const routes = [
       {
         path: 'welcome',
         name: 'welcome',
-        component: () => import('@/features/weddings/views/WelcomeView.vue')
+        component: () => import('@/features/weddings/views/WelcomeView.vue'),
       },
 
       {
         path: 'weddings/:id/dashboard',
         name: 'wedding-dashboard',
-        component: () => import('@/features/weddings/views/WeddingDashboardView.vue')
+        component: () => import('@/features/weddings/views/WeddingDashboardView.vue'),
       },
 
       {
         path: 'weddings/:id/edit',
         name: 'wedding-edit',
-        component: () => import('@/features/weddings/views/UpdateWeddingView.vue')
+        component: () => import('@/features/weddings/views/UpdateWeddingView.vue'),
+      },
+
+      {
+        path: 'weddings/:id/checklist',
+        name: 'checklist',
+        component: () => import('@/features/checklist/views/ChecklistView.vue'),
+      },
+
+      {
+        path: 'weddings/:id/budget',
+        name: 'budget',
+        component: () => import('@/features/budget/views/BudgetView.vue'),
+      },
+
+      {
+        path: 'weddings/:id/invitation',
+        name: 'invitation-editor',
+        component: () => import('@/features/invitation/views/InvitationEditorView.vue'),
+      },
+
+      {
+        path: 'weddings/:id/guests',
+        name: 'guest-management',
+        component: () => import('@/features/guest/views/GuestView.vue'),
+      },
+
+      {
+        path: 'weddings/:id/assistant',
+        name: 'assistant',
+        component: () => import('@/features/assistant/views/AssistantView.vue'),
+      },
+
+      {
+        path: 'weddings/:id/members',
+        name: 'member-management',
+        component: () => import('@/features/membership/views/MemberManagementView.vue'),
       },
     ],
   },

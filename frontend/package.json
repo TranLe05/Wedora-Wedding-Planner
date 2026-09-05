@@ -14,10 +14,13 @@
     "format": "prettier --write --experimental-cli src/"
   },
   "dependencies": {
+    "@vueuse/core": "^14.4.0",
     "axios": "^1.19.0",
+    "lucide-vue-next": "^1.0.0",
     "pinia": "^4.0.2",
     "vue": "rc",
-    "vue-router": "^5.2.0"
+    "vue-router": "^5.2.0",
+    "vue3-google-login": "^2.1.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,4 +1,6 @@
 <script setup>
+import BaseSpinner from './BaseSpinner.vue'
+
 defineOptions({ inheritAttrs: false })
 
 defineProps({
@@ -35,11 +37,9 @@ defineProps({
     :disabled="disabled || loading"
     :aria-busy="loading"
   >
-    <span v-if="loading" class="base-button__spinner" aria-hidden="true"></span>
+    <BaseSpinner v-if="loading" size="sm" />
     <slot name="icon"></slot>
-    <span
-      ><slot>{{ loading ? 'Đang xử lý...' : '' }}</slot></span
-    >
+    <span><slot>{{ loading ? 'Đang xử lý...' : '' }}</slot></span>
   </button>
 </template>
 

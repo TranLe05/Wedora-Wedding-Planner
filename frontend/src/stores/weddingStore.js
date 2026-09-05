@@ -10,6 +10,11 @@ export const useWeddingStore = defineStore('weddings', () => {
 
   const hasWeddings = computed(() => weddings.value.length > 0)
 
+  const isOwnerOrPartner = computed(
+    () => currentRole.value === 'OWNER' || currentRole.value === 'PARTNER',
+  )
+  const isViewer = computed(() => !isOwnerOrPartner.value)
+
   async function fetchWeddings() {
     loading.value = true
 
@@ -78,6 +83,8 @@ export const useWeddingStore = defineStore('weddings', () => {
     currentRole,
     loading,
     hasWeddings,
+    isViewer,
+    isOwnerOrPartner,
     fetchWeddings,
     fetchWedding,
     createWedding,

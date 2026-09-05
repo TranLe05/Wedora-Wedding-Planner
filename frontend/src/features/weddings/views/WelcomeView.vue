@@ -5,6 +5,7 @@ import { useWeddingStore } from '@/stores/weddingStore'
 import { formatDate } from '@/utils/formatters'
 import { membershipApi } from '@/features/membership/api/membershipApi'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
+import BaseSpinner from '@/components/ui/BaseSpinner.vue'
 
 const router = useRouter()
 const weddingStore = useWeddingStore()
@@ -66,7 +67,7 @@ const goToDashboard = (wedding) => {
 
 <template>
   <div v-if="isRedirecting" class="loading-screen">
-    <span class="spinner"></span>
+    <BaseSpinner size="lg" color="var(--primary)" style="margin-bottom: 12px" />
     <p>Đang tải...</p>
   </div>
 

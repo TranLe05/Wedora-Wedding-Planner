@@ -1,5 +1,5 @@
 <script setup>
-import { reactive, ref, onMounted } from 'vue'
+import { reactive, ref, onMounted, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useWeddingStore } from '@/stores/weddingStore'
 import { weddingApi } from '@/features/weddings/api/weddingApi'
@@ -7,10 +7,13 @@ import { getApiError } from '@/utils/apiError'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseAvatarUpload from '@/components/ui/BaseAvatarUpload.vue'
+import BaseSpinner from '@/components/ui/BaseSpinner.vue'
 
 const router = useRouter()
 const route = useRoute()
 const weddingStore = useWeddingStore()
+
+const isViewer = computed(() => weddingStore.isViewer)
 
 const isSubmitting = ref(false)
 const generalError = ref('')
@@ -121,7 +124,10 @@ const submitUpdateWedding = async () => {
 
 <template>
   <div class="update-page-wrapper">
-    <div v-if="loading" class="loading-state"><span class="spinner-small"></span> Đang tải...</div>
+    <div v-if="loading" class="loading-state">
+      <BaseSpinner size="md" color="var(--primary)" style="margin-bottom: 12px" />
+      <p>Đang tải...</p>
+    </div>
 
     <div v-else class="form-container slide-in">
       <h2 class="form-title">Cài đặt Kế hoạch 💍</h2>
@@ -131,6 +137,7 @@ const submitUpdateWedding = async () => {
 
       <form @submit.prevent="submitUpdateWedding">
         <BaseAvatarUpload
+          :style="isViewer ? 'pointer-events: none; opacity: 0.7;' : ''"
           :initial-url="updateForm.coupleAvatarUrl"
           placeholder-icon="💑"
           placeholder-text="Ảnh cặp đôi"
@@ -139,6 +146,7 @@ const submitUpdateWedding = async () => {
         />
 
         <BaseInput
+          :disabled="isViewer"
           id="name"
           label="Tên kế hoạch *"
           v-model="updateForm.weddingName"
@@ -151,6 +159,7 @@ const submitUpdateWedding = async () => {
 
         <div class="form-grid-2">
           <BaseInput
+            :disabled="isViewer"
             id="date"
             type="date"
             label="Ngày cưới *"
@@ -161,6 +170,7 @@ const submitUpdateWedding = async () => {
             <template #icon>📅</template>
           </BaseInput>
           <BaseInput
+            :disabled="isViewer"
             id="time"
             type="time"
             label="Giờ cưới"
@@ -173,6 +183,7 @@ const submitUpdateWedding = async () => {
         </div>
 
         <BaseInput
+          :disabled="isViewer"
           id="location"
           label="Địa điểm"
           v-model="updateForm.location"
@@ -185,6 +196,7 @@ const submitUpdateWedding = async () => {
 
         <div class="form-grid-2">
           <BaseInput
+            :disabled="isViewer"
             id="budget"
             type="number"
             label="Ngân sách (VNĐ)"
@@ -196,6 +208,7 @@ const submitUpdateWedding = async () => {
             <template #icon>💰</template>
           </BaseInput>
           <BaseInput
+            :disabled="isViewer"
             id="guests"
             type="number"
             label="Số khách mời"
@@ -209,10 +222,11 @@ const submitUpdateWedding = async () => {
         </div>
 
         <div class="form-group" style="margin-bottom: 16px">
-          <label style="display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px"
+          <label style="display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 6px"
             >Phong cách tiệc</label
           >
           <select
+            :disabled="isViewer"
             v-model="updateForm.style"
             @change="clearFieldError('style')"
             style="
@@ -233,6 +247,7 @@ const submitUpdateWedding = async () => {
         </div>
 
         <BaseButton
+          v-if="!isViewer"
           type="submit"
           variant="primary"
           size="lg"

@@ -279,6 +279,10 @@
   gap: 32px;
 }
 
+.bottom-grid.single-column {
+  grid-template-columns: 1fr;
+}
+
 .bottom-grid h3 {
   color: var(--foreground);
   font-weight: bold;

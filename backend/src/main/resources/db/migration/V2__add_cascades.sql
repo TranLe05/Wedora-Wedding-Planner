@@ -50,6 +50,15 @@ ALTER TABLE guest_groups
             ON DELETE CASCADE;
 
 
+ALTER TABLE wedding_tables
+DROP FOREIGN KEY fk_wedding_tables_wedding;
+
+ALTER TABLE wedding_tables
+    ADD CONSTRAINT fk_wedding_tables_wedding
+        FOREIGN KEY (wedding_id) REFERENCES weddings(id)
+            ON DELETE CASCADE;
+
+
 ALTER TABLE guests
 DROP FOREIGN KEY fk_guests_wedding;
 
@@ -64,6 +73,14 @@ DROP FOREIGN KEY fk_guests_group;
 ALTER TABLE guests
     ADD CONSTRAINT fk_guests_group
         FOREIGN KEY (group_id) REFERENCES guest_groups(id)
+            ON DELETE SET NULL;
+
+ALTER TABLE guests
+DROP FOREIGN KEY fk_guests_table;
+
+ALTER TABLE guests
+    ADD CONSTRAINT fk_guests_table
+        FOREIGN KEY (table_id) REFERENCES wedding_tables(id)
             ON DELETE SET NULL;
 
 

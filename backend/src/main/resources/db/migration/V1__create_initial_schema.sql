@@ -142,46 +142,117 @@ CREATE TABLE guest_groups
     INDEX       idx_guest_groups_wedding (wedding_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE guests
+CREATE TABLE wedding_tables
 (
     id         BIGINT       NOT NULL AUTO_INCREMENT,
     created_at DATETIME(6)  NOT NULL,
     updated_at DATETIME(6)  NOT NULL,
     version    BIGINT       NOT NULL DEFAULT 0,
     wedding_id BIGINT       NOT NULL,
-    group_id   BIGINT       NULL,
-    full_name  VARCHAR(100) NOT NULL,
-    phone      VARCHAR(20)  NULL,
-    side       VARCHAR(20)  NOT NULL,
-    note       TEXT         NULL,
+    name       VARCHAR(100) NOT NULL,
+    capacity   INT          NOT NULL DEFAULT 10,
+    position_x DOUBLE       NOT NULL DEFAULT 0.0,
+    position_y DOUBLE       NOT NULL DEFAULT 0.0,
+    CONSTRAINT pk_wedding_tables PRIMARY KEY (id),
+    CONSTRAINT fk_wedding_tables_wedding
+        FOREIGN KEY (wedding_id) REFERENCES weddings (id),
+    INDEX      idx_wedding_tables_wedding (wedding_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE guests
+(
+    id                 BIGINT       NOT NULL AUTO_INCREMENT,
+    created_at         DATETIME(6)  NOT NULL,
+    updated_at         DATETIME(6)  NOT NULL,
+    version            BIGINT       NOT NULL DEFAULT 0,
+    wedding_id         BIGINT       NOT NULL,
+    group_id           BIGINT       NULL,
+    table_id           BIGINT       NULL,
+    full_name          VARCHAR(100) NOT NULL,
+    phone              VARCHAR(20)  NULL,
+    side               VARCHAR(20)  NOT NULL,
+    note               TEXT         NULL,
+    is_invitation_sent TINYINT(1)   NOT NULL DEFAULT 0,
     CONSTRAINT pk_guests PRIMARY KEY (id),
     CONSTRAINT fk_guests_wedding
         FOREIGN KEY (wedding_id) REFERENCES weddings (id),
     CONSTRAINT fk_guests_group
         FOREIGN KEY (group_id) REFERENCES guest_groups (id),
+    CONSTRAINT fk_guests_table
+        FOREIGN KEY (table_id) REFERENCES wedding_tables (id),
     INDEX      idx_guests_wedding (wedding_id),
     INDEX      idx_guests_group (group_id),
+    INDEX      idx_guests_table (table_id),
     INDEX      idx_guests_wedding_side (wedding_id, side)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE online_invitations
 (
-    id              BIGINT        NOT NULL AUTO_INCREMENT,
-    created_at      DATETIME(6)   NOT NULL,
-    updated_at      DATETIME(6)   NOT NULL,
-    version         BIGINT        NOT NULL DEFAULT 0,
-    wedding_id      BIGINT        NOT NULL,
-    template_key    VARCHAR(50)   NOT NULL,
-    title           VARCHAR(200)  NOT NULL,
-    message         TEXT          NOT NULL,
-    cover_image_url VARCHAR(2048) NULL,
-    public_slug     VARCHAR(100)  NOT NULL,
-    status          VARCHAR(20)   NOT NULL,
-    published_at    DATETIME(6)   NULL,
+    id               BIGINT        NOT NULL AUTO_INCREMENT,
+    created_at       DATETIME(6)   NOT NULL,
+    updated_at       DATETIME(6)   NOT NULL,
+    version          BIGINT        NOT NULL DEFAULT 0,
+    wedding_id       BIGINT        NOT NULL,
+    template_key     VARCHAR(50)   NOT NULL,
+    title            VARCHAR(200)  NOT NULL,
+    message          TEXT          NOT NULL,
+    cover_image_url  TEXT          NULL,
+    cover_image_public_id  VARCHAR(255) NULL,
+    date     DATE          NULL,
+    time     TIME(6)       NULL,
+    location VARCHAR(255)  NULL,
+    custom_data      TEXT          NULL,
+    public_slug      VARCHAR(100)  NOT NULL,
+    status           VARCHAR(20)   NOT NULL,
+    published_at     DATETIME(6)   NULL,
     CONSTRAINT pk_online_invitations PRIMARY KEY (id),
     CONSTRAINT uk_online_invitations_wedding UNIQUE (wedding_id),
     CONSTRAINT uk_online_invitations_public_slug UNIQUE (public_slug),
     CONSTRAINT fk_online_invitations_wedding
         FOREIGN KEY (wedding_id) REFERENCES weddings (id),
-    INDEX           idx_online_invitations_status (status)
+    INDEX            idx_online_invitations_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE conversations
+(
+    id         BIGINT      NOT NULL AUTO_INCREMENT,
+    created_at DATETIME(6) NOT NULL,
+    updated_at DATETIME(6) NOT NULL,
+    wedding_id BIGINT      NOT NULL,
+    user_id    BIGINT      NOT NULL,
+    CONSTRAINT pk_conversations PRIMARY KEY (id),
+    CONSTRAINT fk_conversations_wedding
+        FOREIGN KEY (wedding_id) REFERENCES weddings (id) ON DELETE CASCADE,
+    CONSTRAINT fk_conversations_user
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    INDEX idx_conversations_wedding_user (wedding_id, user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE chat_messages
+(
+    id              BIGINT      NOT NULL AUTO_INCREMENT,
+    created_at      DATETIME(6) NOT NULL,
+    updated_at      DATETIME(6) NOT NULL,
+    conversation_id BIGINT      NOT NULL,
+    role            VARCHAR(20) NOT NULL,
+    content         TEXT        NOT NULL,
+    tokens_used     INT         DEFAULT 0,
+    CONSTRAINT pk_chat_messages PRIMARY KEY (id),
+    CONSTRAINT fk_chat_messages_conversation
+        FOREIGN KEY (conversation_id) REFERENCES conversations (id) ON DELETE CASCADE,
+    INDEX idx_chat_messages_conversation (conversation_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE conversation_summaries
+(
+    id                          BIGINT      NOT NULL AUTO_INCREMENT,
+    created_at                  DATETIME(6) NOT NULL,
+    updated_at                  DATETIME(6) NOT NULL,
+    conversation_id             BIGINT      NOT NULL,
+    summary_text                TEXT        NULL,
+    summarized_up_to_message_id BIGINT      NULL,
+    CONSTRAINT pk_conversation_summaries PRIMARY KEY (id),
+    CONSTRAINT uk_conversation_summaries_conversation UNIQUE (conversation_id),
+    CONSTRAINT fk_conversation_summaries_conversation
+        FOREIGN KEY (conversation_id) REFERENCES conversations (id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

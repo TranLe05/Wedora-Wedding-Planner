@@ -366,58 +366,6 @@
   animation: spin 0.75s linear infinite;
 }
 
-.divider {
-  display: flex;
-  margin: 24px 0;
-  align-items: center;
-  gap: 14px;
-}
-
-.divider span {
-  height: 1px;
-  flex: 1;
-  background: #f0d0dc;
-}
-
-.divider p {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.google-button {
-  position: relative;
-  display: flex;
-  width: 100%;
-  height: 48px;
-  align-items: center;
-  justify-content: center;
-  gap: 11px;
-  color: var(--foreground);
-  border: 1.5px solid var(--border);
-  border-radius: 999px;
-  background: #fff;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.google-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-.google-button svg {
-  width: 18px;
-}
-
-.google-button small {
-  position: absolute;
-  right: 15px;
-  color: var(--muted-foreground);
-  font-size: 9px;
-}
-
 .register-link {
   display: flex;
   margin: 28px 0 0;
