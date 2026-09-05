@@ -7,7 +7,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 @Getter
 @Setter
@@ -40,11 +42,23 @@ public class OnlineInvitation extends BaseEntity {
     @Column(nullable = false, length = 200)
     private String title;
 
+    @Column(name = "date")
+    private LocalDate date;
+
+    @Column(name = "time")
+    private LocalTime time;
+
+    @Column(name = "location", length = 255)
+    private String location;
+
     @Column(nullable = false, columnDefinition = "TEXT")
     private String message;
 
-    @Column(name = "cover_image_url", length = 2048)
+    @Column(name = "cover_image_url", columnDefinition = "TEXT")
     private String coverImageUrl;
+
+    @Column(name = "cover_image_public_id", length = 255)
+    private String coverImagePublicId;
 
     @Column(name = "public_slug", nullable = false, length = 100)
     private String publicSlug;
@@ -55,6 +69,9 @@ public class OnlineInvitation extends BaseEntity {
 
     @Column(name = "published_at")
     private LocalDateTime publishedAt;
+
+    @Column(name = "custom_data", columnDefinition = "TEXT")
+    private String customData;
 
     @Version
     @Column(nullable = false)
