@@ -7,7 +7,9 @@ import PublicInvitationView from '@/features/invitation/views/PublicInvitationVi
 const routes = [
   {
     path: '/',
-    redirect: '/welcome',
+    name: 'introduction',
+    component: () => import('@/features/weddings/views/IntroductionView.vue'),
+    meta: { requiresAuth: false },
   },
 
   {

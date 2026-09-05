@@ -16,8 +16,15 @@ defineProps({
         <div v-else class="hero-avatar-placeholder">💑</div>
       </div>
       <div class="hero-text-wrap">
-        <div class="days-count">{{ dashboardData.daysUntilWedding }}</div>
-        <div class="days-text">ngày nữa đến ngày cưới của bạn 💗</div>
+        <template v-if="dashboardData.daysUntilWedding > 0">
+          <div class="days-count">{{ dashboardData.daysUntilWedding }}</div>
+          <div class="days-text">ngày nữa đến ngày cưới của bạn 💗</div>
+        </template>
+
+        <template v-else>
+          <div class="days-count" style="font-size: 56px; margin-bottom: 4px">Hôm nay 🎉</div>
+          <div class="days-text">là ngày trọng đại! Chúc hai bạn trăm năm hạnh phúc 💖</div>
+        </template>
       </div>
     </div>
     <div class="hero-visual">
