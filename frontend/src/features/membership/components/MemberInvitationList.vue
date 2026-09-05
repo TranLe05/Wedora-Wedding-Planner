@@ -1,8 +1,10 @@
 <script setup>
 import { formatDate } from '@/utils/formatters'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
+import { ref, watch, computed } from 'vue'
+import BasePagination from '@/components/ui/BasePagination.vue'
 
-defineProps({
+const props = defineProps({
   invitations: { type: Array, required: true },
 })
 
@@ -13,13 +15,32 @@ const getRoleBadgeVariant = (role) => {
   if (role === 'PARTNER') return 'warning'
   return 'secondary'
 }
+
+const currentPage = ref(1)
+const ITEMS_PER_PAGE = 10
+
+const totalPages = computed(() => Math.ceil(props.invitations.length / ITEMS_PER_PAGE))
+
+const paginatedInvitations = computed(() => {
+  const start = (currentPage.value - 1) * ITEMS_PER_PAGE
+  return props.invitations.slice(start, start + ITEMS_PER_PAGE)
+})
+
+watch(
+  () => props.invitations.length,
+  () => {
+    if (currentPage.value > totalPages.value) {
+      currentPage.value = Math.max(1, totalPages.value)
+    }
+  },
+)
 </script>
 
 <template>
   <div class="list-card">
     <h3>Lời mời đã gửi</h3>
     <div class="member-list">
-      <div v-for="inv in invitations" :key="inv.id" class="member-item">
+      <div v-for="inv in paginatedInvitations" :key="inv.id" class="member-item">
         <div class="details" style="margin-left: 0">
           <span class="name">{{ inv.inviteeEmail }}</span>
           <span class="email">Gửi ngày: {{ formatDate(inv.createdAt) }}</span>
@@ -43,6 +64,12 @@ const getRoleBadgeVariant = (role) => {
         </div>
       </div>
     </div>
+
+    <BasePagination
+      v-if="totalPages > 1"
+      v-model:currentPage="currentPage"
+      :totalPages="totalPages"
+    />
   </div>
 </template>
 

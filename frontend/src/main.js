@@ -7,7 +7,6 @@ import router from './router'
 import './assets/theme.css'
 import './assets/base.css'
 import './assets/utilities.css'
-import './assets/animations.css'
 
 const app = createApp(App)
 const pinia = createPinia()

@@ -1,7 +1,9 @@
 <script setup>
 import BaseBadge from '@/components/ui/BaseBadge.vue'
+import { ref, computed, watch } from 'vue'
+import BasePagination from '@/components/ui/BasePagination.vue'
 
-defineProps({
+const props = defineProps({
   members: { type: Array, required: true },
   isOwner: { type: Boolean, required: true },
 })
@@ -13,13 +15,32 @@ const getRoleBadgeVariant = (role) => {
   if (role === 'PARTNER') return 'warning'
   return 'secondary'
 }
+
+const currentPage = ref(1)
+const ITEMS_PER_PAGE = 10
+
+const totalPages = computed(() => Math.ceil(props.members.length / ITEMS_PER_PAGE))
+
+const paginatedMembers = computed(() => {
+  const start = (currentPage.value - 1) * ITEMS_PER_PAGE
+  return props.members.slice(start, start + ITEMS_PER_PAGE)
+})
+
+watch(
+  () => props.members.length,
+  () => {
+    if (currentPage.value > totalPages.value) {
+      currentPage.value = Math.max(1, totalPages.value)
+    }
+  },
+)
 </script>
 
 <template>
   <div class="list-card">
     <h3>Thành viên hiện tại ({{ members.length }})</h3>
     <div class="member-list">
-      <div v-for="member in members" :key="member.id" class="member-item">
+      <div v-for="member in paginatedMembers" :key="member.id" class="member-item">
         <div class="member-info">
           <img v-if="member.avatarUrl" :src="member.avatarUrl" alt="avatar" class="avatar-img" />
           <div v-else class="avatar-placeholder">{{ member.fullName.charAt(0).toUpperCase() }}</div>
@@ -43,6 +64,12 @@ const getRoleBadgeVariant = (role) => {
         </div>
       </div>
     </div>
+
+    <BasePagination
+      v-if="totalPages > 1"
+      v-model:currentPage="currentPage"
+      :totalPages="totalPages"
+    />
   </div>
 </template>
 
