@@ -35,21 +35,40 @@ const isViewer = computed(() => weddingStore.isViewer)
 
   <aside class="app-sidebar" :class="{ 'is-collapsed': isCollapsed, 'is-mobile': isMobile }">
     <div class="sidebar-header">
-      <div class="brand-wrap" v-if="!isCollapsed">
+      <RouterLink
+        :to="
+          weddingStore.selectedWedding
+            ? `/weddings/${weddingStore.selectedWedding.id}/dashboard`
+            : '/welcome'
+        "
+        class="brand-wrap"
+        v-if="!isCollapsed"
+        style="text-decoration: none; cursor: pointer"
+      >
         <img
           src="/src/assets/images/logo/ring-1.png"
           alt="Wedora Logo"
           class="brand-logo-img pixel-art"
         />
         <span class="brand-name">Wedora</span>
-      </div>
-      <div class="brand-wrap justify-center" v-else>
+      </RouterLink>
+
+      <RouterLink
+        :to="
+          weddingStore.selectedWedding
+            ? `/weddings/${weddingStore.selectedWedding.id}/dashboard`
+            : '/welcome'
+        "
+        class="brand-wrap justify-center"
+        v-else
+        style="text-decoration: none; cursor: pointer"
+      >
         <img
           src="/src/assets/images/logo/ring-1.png"
           alt="Wedora Logo"
           class="brand-logo-img pixel-art"
         />
-      </div>
+      </RouterLink>
     </div>
 
     <div class="sidebar-content">
