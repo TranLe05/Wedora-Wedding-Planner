@@ -31,11 +31,12 @@ public class Guest extends BaseEntity {
     private Wedding wedding;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(
-            name = "group_id",
-            foreignKey = @ForeignKey(name = "fk_guests_group")
-    )
+    @JoinColumn(name = "group_id", foreignKey = @ForeignKey(name = "fk_guests_group"))
     private GuestGroup group;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "table_id", foreignKey = @ForeignKey(name = "fk_guests_table"))
+    private WeddingTable table;
 
     @Column(name = "full_name", nullable = false, length = 100)
     private String fullName;
@@ -49,6 +50,9 @@ public class Guest extends BaseEntity {
 
     @Column(columnDefinition = "TEXT")
     private String note;
+
+    @Column(name = "is_invitation_sent", nullable = false)
+    private boolean isInvitationSent = false;
 
     @Version
     @Column(nullable = false)
