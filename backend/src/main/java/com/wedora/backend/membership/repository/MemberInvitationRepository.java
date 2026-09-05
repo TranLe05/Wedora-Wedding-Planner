@@ -18,4 +18,6 @@ public interface MemberInvitationRepository extends JpaRepository<MemberInvitati
     Optional<MemberInvitation> findByTokenHash(String tokenHash);
 
     boolean existsByWeddingIdAndInviteeEmailIgnoreCaseAndStatusAndExpiresAtAfter(Long weddingId, String email, InvitationStatus status, LocalDateTime now);
+
+    boolean existsByWeddingIdAndRoleAndStatusAndExpiresAtAfter(Long weddingId, com.wedora.backend.membership.entity.MemberRole role, InvitationStatus status, LocalDateTime now);
 }

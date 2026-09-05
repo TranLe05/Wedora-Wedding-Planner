@@ -69,6 +69,16 @@ public class MembershipService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể mời trực tiếp vai trò OWNER");
         }
 
+        if (request.role() == MemberRole.PARTNER) {
+            long partnerCount = memberRepository.countByWeddingIdAndRole(weddingId, MemberRole.PARTNER);
+            boolean hasPendingPartner = invitationRepository.existsByWeddingIdAndRoleAndStatusAndExpiresAtAfter(
+                    weddingId, MemberRole.PARTNER, InvitationStatus.PENDING, LocalDateTime.now()
+            );
+            if (partnerCount > 0 || hasPendingPartner) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Kế hoạch này đã có Partner hoặc đang có lời mời Partner chờ xác nhận");
+            }
+        }
+
         String email = request.email().trim().toLowerCase(Locale.ROOT);
         userRepository.findByEmailIgnoreCase(email).ifPresent(user -> {
             if (memberRepository.existsByWeddingIdAndUserId(weddingId, user.getId())) {
@@ -80,12 +90,17 @@ public class MembershipService {
             throw new DuplicateResourceException("Email này đã có lời mời còn hiệu lực");
         }
 
-        byte[] bytes = new byte[32]; SECURE_RANDOM.nextBytes(bytes);
+        byte[] bytes = new byte[32];
+        SECURE_RANDOM.nextBytes(bytes);
         String rawToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         MemberInvitation invitation = new MemberInvitation();
 
-        invitation.setWedding(owner.getWedding()); invitation.setInvitedBy(owner.getUser()); invitation.setInviteeEmail(email);
-        invitation.setRole(request.role()); invitation.setTokenHash(hash(rawToken)); invitation.setStatus(InvitationStatus.PENDING);
+        invitation.setWedding(owner.getWedding());
+        invitation.setInvitedBy(owner.getUser());
+        invitation.setInviteeEmail(email);
+        invitation.setRole(request.role());
+        invitation.setTokenHash(hash(rawToken));
+        invitation.setStatus(InvitationStatus.PENDING);
         invitation.setExpiresAt(LocalDateTime.now().plusDays(7));
 
         return membershipMapper.toInvitationResponse(invitationRepository.save(invitation), rawToken);
@@ -154,7 +169,9 @@ public class MembershipService {
                 i -> i.getWedding().getId().equals(weddingId)).orElseThrow(() ->
                 new ResourceNotFoundException("Lời mời", invitationId));
 
-        requirePending(invitation); invitation.setStatus(InvitationStatus.REVOKED); invitationRepository.save(invitation);
+        requirePending(invitation);
+        invitation.setStatus(InvitationStatus.REVOKED);
+        invitationRepository.save(invitation);
     }
 
     private MemberResponse acceptInvitation(MemberInvitation invitation, Long userId) {
