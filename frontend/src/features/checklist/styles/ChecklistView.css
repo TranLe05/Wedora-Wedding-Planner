@@ -194,12 +194,18 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-.task-date {
+.task-date,
+.task-assignee {
   font-size: 11px;
   color: var(--muted-foreground);
   font-weight: 500;
+}
+
+.task-assignee {
+  color: var(--brand-plum-soft);
 }
 
 .btn-edit-task {
@@ -339,6 +345,12 @@
   min-height: 80px;
 }
 
+.form-hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
 .base-select:focus, .base-textarea:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(212, 83, 126, 0.12);
@@ -372,5 +384,40 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 16px;
+  }
+}
+
+
+@media (max-width: 768px) {
+  .checklist-page {
+    padding: 20px 16px;
+    gap: 24px;
+  }
+
+  .category-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .task-item {
+    align-items: flex-start;
+  }
+
+  .task-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .task-title {
+    overflow-wrap: anywhere;
+  }
+
+  .task-assignee {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .btn-edit-task {
+    opacity: 1;
   }
 }

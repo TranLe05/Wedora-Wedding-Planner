@@ -13,7 +13,7 @@ public record GuestRequest(
         @NotNull(message = "Vui lòng chọn bên khách mời")
         GuestSide side,
 
-        String groupName,
+        Long groupId,
 
         Long tableId,
 

@@ -10,6 +10,7 @@ import BaseSpinner from '@/components/ui/BaseSpinner.vue'
 import { useRoute, useRouter } from 'vue-router'
 import ChecklistCategoryCard from '../components/ChecklistCategoryCard.vue'
 import ChecklistTaskModal from '../components/ChecklistTaskModal.vue'
+import { membershipApi } from '@/features/membership/api/membershipApi'
 
 const route = useRoute()
 const router = useRouter()
@@ -34,6 +35,7 @@ const activeTab = ref('all')
 const tasks = ref([])
 const summary = ref({ total: 0, done: 0, progressPercent: 0 })
 const loading = ref(true)
+const members = ref([])
 const errorMessage = ref('')
 const showModal = ref(false)
 const isSubmitting = ref(false)
@@ -61,12 +63,14 @@ const fetchChecklistData = async () => {
       const wedding = await weddingStore.fetchWedding(weddingId)
       weddingStore.setActiveWedding(wedding, wedding.myRole)
     }
-    const [tasksRes, summaryRes] = await Promise.all([
+    const [tasksRes, summaryRes, membersRes] = await Promise.all([
       checklistApi.getAll(weddingId),
       checklistApi.getSummary(weddingId),
+      membershipApi.getMembers(weddingId),
     ])
     tasks.value = tasksRes.data
     summary.value = summaryRes.data
+    members.value = membersRes.data
   } catch (error) {
     errorMessage.value = getApiError(error).message
     if (error.response?.status === 403 || error.response?.status === 404) {
@@ -285,6 +289,7 @@ const deleteTask = async () => {
       :categories="CATEGORY_META"
       :priorities="PRIORITIES"
       :statuses="STATUSES"
+      :members="members"
       @close="closeModal"
       @submit="submitTask"
       @delete="deleteTask"

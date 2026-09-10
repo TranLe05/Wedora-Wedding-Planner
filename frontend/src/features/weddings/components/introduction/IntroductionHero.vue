@@ -25,7 +25,6 @@ import { Sparkles } from 'lucide-vue-next'
           <RouterLink to="/register" class="btn-start">
             Bắt đầu miễn phí <span style="image-rendering: pixelated">🎉</span>
           </RouterLink>
-          <button class="btn-demo">Xem demo</button>
         </div>
         <p class="hero-note">
           <span style="color: #80cbc4">✓</span> Miễn phí sử dụng · Không cần thẻ tín dụng

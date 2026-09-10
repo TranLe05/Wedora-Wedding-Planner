@@ -25,6 +25,22 @@ public class GuestController {
     private final GuestManagementService guestService;
     private final GuestExcelService excelService;
 
+    @GetMapping("/guest-groups")
+    public List<GuestGroupResponse> getGuestGroups(
+            @PathVariable Long weddingId,
+            @AuthenticationPrincipal CustomUserPrincipal principal) {
+        return guestService.getGuestGroups(weddingId, principal.getUserId());
+    }
+
+    @PostMapping("/guest-groups")
+    public ResponseEntity<GuestGroupResponse> createGuestGroup(
+            @PathVariable Long weddingId,
+            @AuthenticationPrincipal CustomUserPrincipal principal,
+            @Valid @RequestBody GuestGroupRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(guestService.createGuestGroup(weddingId, principal.getUserId(), request));
+    }
+
     @GetMapping("/guests")
     public List<GuestResponse> getGuests(@PathVariable Long weddingId, @AuthenticationPrincipal CustomUserPrincipal principal) {
         return guestService.getGuests(weddingId, principal.getUserId());

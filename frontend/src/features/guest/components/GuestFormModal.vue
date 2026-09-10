@@ -10,6 +10,7 @@ defineProps({
   isEditing: { type: Boolean, required: true },
   isSubmitting: { type: Boolean, default: false },
   tables: { type: Array, required: true },
+  groups: { type: Array, default: () => [] },
 })
 
 defineEmits(['close', 'submit', 'delete'])
@@ -62,12 +63,15 @@ defineEmits(['close', 'submit', 'delete'])
               </div>
             </div>
             <div class="form-grid-2">
-              <BaseInput
-                id="groupName"
-                label="Nhóm (Tùy chọn)"
-                v-model="form.groupName"
-                placeholder="Ví dụ: Bạn đại học"
-              />
+              <div class="form-group">
+                <label>Nhóm khách mời</label>
+                <select v-model="form.groupId" class="base-select">
+                  <option :value="null">Chưa chọn nhóm</option>
+                  <option v-for="group in groups" :key="group.id" :value="group.id">
+                    {{ group.name }}
+                  </option>
+                </select>
+              </div>
               <div class="form-group">
                 <label>Bàn ngồi</label>
                 <select v-model="form.tableId" class="base-select">

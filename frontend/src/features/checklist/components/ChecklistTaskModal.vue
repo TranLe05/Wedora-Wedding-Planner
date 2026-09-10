@@ -13,6 +13,7 @@ defineProps({
   categories: { type: Object, required: true },
   priorities: { type: Object, required: true },
   statuses: { type: Object, required: true },
+  members: { type: Array, default: () => [] },
 })
 
 defineEmits(['close', 'submit', 'delete'])
@@ -61,6 +62,17 @@ defineEmits(['close', 'submit', 'delete'])
                   </option>
                 </select>
               </div>
+            </div>
+
+            <div class="form-group">
+              <label>Giao cho thành viên</label>
+              <select v-model="form.assignedMemberId" class="base-select">
+                <option :value="null">Chưa phân công</option>
+                <option v-for="member in members" :key="member.id" :value="member.id">
+                  {{ member.fullName }} · {{ member.role }}
+                </option>
+              </select>
+              <p class="form-hint">Chỉ các thành viên thuộc kế hoạch cưới này mới xuất hiện.</p>
             </div>
 
             <div class="form-group">

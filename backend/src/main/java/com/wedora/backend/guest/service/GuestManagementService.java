@@ -33,6 +33,33 @@ public class GuestManagementService {
         return guestRepository.findAllByWeddingId(weddingId).stream().map(guestMapper::toResponse).toList();
     }
 
+    public List<GuestGroupResponse> getGuestGroups(Long weddingId, Long userId) {
+        accessService.requireMember(weddingId, userId);
+        return groupRepository.findAllByWeddingIdOrderByNameAsc(weddingId).stream()
+                .map(group -> new GuestGroupResponse(group.getId(), group.getName(), group.getDescription(), group.getVersion()))
+                .toList();
+    }
+
+    @Transactional
+    public GuestGroupResponse createGuestGroup(Long weddingId, Long userId, GuestGroupRequest request) {
+        accessService.requireEditor(weddingId, userId);
+        Wedding wedding = accessService.getWeddingEntityById(weddingId);
+        String name = request.name().trim().replaceAll("\\s+", " ");
+
+        if (groupRepository.findByWeddingIdAndName(weddingId, name).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Nhóm khách mời đã tồn tại");
+        }
+
+        GuestGroup group = new GuestGroup();
+        group.setWedding(wedding);
+        group.setName(name);
+        group.setDescription(request.description() == null || request.description().isBlank()
+                ? null : request.description().trim());
+
+        GuestGroup saved = groupRepository.saveAndFlush(group);
+        return new GuestGroupResponse(saved.getId(), saved.getName(), saved.getDescription(), saved.getVersion());
+    }
+
     public List<WeddingTableResponse> getTables(Long weddingId, Long userId) {
         accessService.requireMember(weddingId, userId);
         return tableRepository.findAllByWeddingId(weddingId).stream().map(guestMapper::toTableResponse).toList();
@@ -46,7 +73,7 @@ public class GuestManagementService {
         Guest guest = new Guest();
 
         guest.setWedding(wedding);
-        applyGuestData(guest, request.fullName(), request.phone(), request.side(), request.note(), request.isInvitationSent(), request.groupName(), request.tableId(), wedding);
+        applyGuestData(guest, request.fullName(), request.phone(), request.side(), request.note(), request.isInvitationSent(), request.groupId(), request.tableId(), wedding);
 
         return guestMapper.toResponse(guestRepository.saveAndFlush(guest));
     }
@@ -58,7 +85,7 @@ public class GuestManagementService {
         Guest guest = requireGuest(weddingId, guestId);
 
         requireVersion(guest.getVersion(), request.version());
-        applyGuestData(guest, request.fullName(), request.phone(), request.side(), request.note(), request.isInvitationSent(), request.groupName(), request.tableId(), guest.getWedding());
+        applyGuestData(guest, request.fullName(), request.phone(), request.side(), request.note(), request.isInvitationSent(), request.groupId(), request.tableId(), guest.getWedding());
 
         return guestMapper.toResponse(guestRepository.saveAndFlush(guest));
     }
@@ -165,7 +192,7 @@ public class GuestManagementService {
         for (GuestImportDTO dto : parsedGuests) {
             Guest guest = new Guest();
             guest.setWedding(wedding);
-            applyGuestData(guest, dto.fullName(), dto.phone(), dto.side(), dto.note(), dto.isInvitationSent(), dto.groupName(), null, wedding);
+            applyGuestDataFromImport(guest, dto.fullName(), dto.phone(), dto.side(), dto.note(), dto.isInvitationSent(), dto.groupName(), null, wedding);
             guestRepository.save(guest);
         }
     }
@@ -176,7 +203,33 @@ public class GuestManagementService {
         return excelService.exportGuests(guests);
     }
 
-    private void applyGuestData(Guest guest, String fullName, String phone, GuestSide side, String note, boolean isInvitationSent, String groupName, Long tableId, Wedding wedding) {
+    private void applyGuestData(Guest guest, String fullName, String phone, GuestSide side, String note, boolean isInvitationSent, Long groupId, Long tableId, Wedding wedding) {
+        guest.setFullName(fullName.trim());
+        guest.setPhone(phone);
+        guest.setSide(side != null ? side : GuestSide.COMMON);
+        guest.setNote(note);
+        guest.setInvitationSent(isInvitationSent);
+
+        if (groupId != null) {
+            GuestGroup group = groupRepository.findById(groupId)
+                    .filter(g -> g.getWedding().getId().equals(wedding.getId()))
+                    .orElseThrow(() -> new ResourceNotFoundException("Nhóm khách mời", groupId));
+            guest.setGroup(group);
+        } else {
+            guest.setGroup(null);
+        }
+
+        if (tableId != null) {
+            WeddingTable table = tableRepository.findById(tableId)
+                    .filter(t -> t.getWedding().getId().equals(wedding.getId()))
+                    .orElseThrow(() -> new ResourceNotFoundException("Bàn tiệc", tableId));
+            guest.setTable(table);
+        } else {
+            guest.setTable(null);
+        }
+    }
+
+    private void applyGuestDataFromImport(Guest guest, String fullName, String phone, GuestSide side, String note, boolean isInvitationSent, String groupName, Long tableId, Wedding wedding) {
         guest.setFullName(fullName.trim());
         guest.setPhone(phone);
         guest.setSide(side != null ? side : GuestSide.COMMON);
@@ -195,15 +248,7 @@ public class GuestManagementService {
         } else {
             guest.setGroup(null);
         }
-
-        if (tableId != null) {
-            WeddingTable table = tableRepository.findById(tableId)
-                    .filter(t -> t.getWedding().getId().equals(wedding.getId()))
-                    .orElseThrow(() -> new ResourceNotFoundException("Bàn tiệc", tableId));
-            guest.setTable(table);
-        } else {
-            guest.setTable(null);
-        }
+        guest.setTable(null);
     }
 
     private Guest requireGuest(Long weddingId, Long guestId) {

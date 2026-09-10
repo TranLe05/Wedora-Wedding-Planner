@@ -79,6 +79,7 @@ const getStatusColor = (status) => {
                 priorities[task.priority]
               }}</BaseBadge>
               <span v-if="task.deadline" class="task-date">⏳ {{ formatDate(task.deadline) }}</span>
+              <span v-if="task.assignedMemberName" class="task-assignee">👤 {{ task.assignedMemberName }}</span>
             </div>
           </div>
         </div>

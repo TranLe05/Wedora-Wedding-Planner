@@ -49,6 +49,14 @@ export const guestApi = {
     return httpClient.get(`/weddings/${weddingId}/guests/export`, { responseType: 'blob' })
   },
 
+  getGroups(weddingId) {
+    return httpClient.get(`/weddings/${weddingId}/guest-groups`)
+  },
+
+  createGroup(weddingId, payload) {
+    return httpClient.post(`/weddings/${weddingId}/guest-groups`, payload)
+  },
+
   importGuests(weddingId, file) {
     const formData = new FormData()
     formData.append('file', file)

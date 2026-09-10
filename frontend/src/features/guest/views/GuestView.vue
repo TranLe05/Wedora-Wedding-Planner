@@ -14,6 +14,7 @@ import GuestMapTab from '../components/GuestMapTab.vue'
 import GuestFormModal from '../components/GuestFormModal.vue'
 import TableSetupModal from '../components/TableSetupModal.vue'
 import GuestImportModal from '../components/GuestImportModal.vue'
+import GuestGroupModal from '../components/GuestGroupModal.vue'
 
 const route = useRoute()
 const weddingStore = useWeddingStore()
@@ -25,6 +26,7 @@ const isViewer = computed(() => {
 
 const activeTab = ref('list')
 const guests = ref([])
+const groups = ref([])
 const tables = ref([])
 const loading = ref(true)
 const errorMessage = ref('')
@@ -34,6 +36,7 @@ const isSavingTable = ref(false)
 const showGuestModal = ref(false)
 const showTableSetupModal = ref(false)
 const showImportModal = ref(false)
+const showGroupModal = ref(false)
 
 const searchQuery = ref('')
 const filterSide = ref('ALL')
@@ -47,7 +50,7 @@ const guestForm = ref({
   fullName: '',
   phone: '',
   side: 'COMMON',
-  groupName: '',
+  groupId: null,
   tableId: null,
   note: '',
   isInvitationSent: false,
@@ -71,11 +74,13 @@ const fetchData = async () => {
       const wedding = await weddingStore.fetchWedding(weddingId)
       weddingStore.setActiveWedding(wedding, wedding.myRole)
     }
-    const [guestRes, tableRes] = await Promise.all([
+    const [guestRes, tableRes, groupRes] = await Promise.all([
       guestApi.getGuests(weddingId),
       guestApi.getTables(weddingId),
+      guestApi.getGroups(weddingId),
     ])
     guests.value = guestRes.data
+    groups.value = groupRes.data
     tables.value = tableRes.data.map((t, idx) => ({
       ...t,
       positionX: t.positionX > 0 ? t.positionX : (idx % 6) * 150 + 50,
@@ -131,7 +136,7 @@ const openAddGuest = () => {
     fullName: '',
     phone: '',
     side: 'COMMON',
-    groupName: '',
+    groupId: null,
     tableId: null,
     note: '',
     isInvitationSent: false,
@@ -143,8 +148,17 @@ const openAddGuest = () => {
 const openEditGuest = (g) => {
   if (isViewer.value) return
   isEditingGuest.value = true
-  guestForm.value = { ...g, groupName: g.groupName || '' }
+  guestForm.value = { ...g, groupId: g.groupId || null }
   showGuestModal.value = true
+}
+
+const handleGroupCreated = async () => {
+  try {
+    const res = await guestApi.getGroups(weddingStore.selectedWedding.id)
+    groups.value = res.data
+  } catch (e) {
+    alert(getApiError(e).message)
+  }
 }
 
 const submitGuest = async () => {
@@ -344,8 +358,8 @@ const downloadBlob = (blob, filename) => {
 <template>
   <div class="guest-page slide-in">
     <BaseAlert v-if="errorMessage" type="error" style="margin: 32px 32px 0">{{
-      errorMessage
-    }}</BaseAlert>
+        errorMessage
+      }}</BaseAlert>
 
     <template v-else>
       <div class="header-wrap" :class="{ 'border-b': activeTab === 'list' }">
@@ -363,6 +377,13 @@ const downloadBlob = (blob, filename) => {
 
         <div class="header-actions">
           <template v-if="activeTab === 'list'">
+            <button
+              v-if="!isViewer && !loading"
+              @click="showGroupModal = true"
+              class="btn-action outline"
+            >
+              👥 Quản lý nhóm
+            </button>
             <button
               v-if="!isViewer && !loading"
               @click="showImportModal = true"
@@ -438,6 +459,7 @@ const downloadBlob = (blob, filename) => {
       :isEditing="isEditingGuest"
       :isSubmitting="isSubmitting"
       :tables="tables"
+      :groups="groups"
       v-model:form="guestForm"
       @close="showGuestModal = false"
       @submit="submitGuest"
@@ -449,6 +471,14 @@ const downloadBlob = (blob, filename) => {
       v-model:count="tableGenCount"
       @close="showTableSetupModal = false"
       @submit="submitGenerateTables"
+    />
+    <GuestGroupModal
+      :show="showGroupModal"
+      :groups="groups"
+      :weddingId="weddingStore.selectedWedding?.id || route.params.id"
+      :isSubmitting="isSubmitting"
+      @close="showGroupModal = false"
+      @created="handleGroupCreated"
     />
     <GuestImportModal
       :show="showImportModal"
