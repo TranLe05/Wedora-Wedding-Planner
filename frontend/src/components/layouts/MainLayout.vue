@@ -120,6 +120,12 @@ const openPlanSwitcher = () => {
             </div>
 
             <div v-if="avatarMenuOpen" class="dropdown-menu">
+              <template v-if="authStore.currentUser?.systemRole === 'ADMIN'">
+                <RouterLink to="/admin" class="dropdown-item" @click="closeAvatarMenu">
+                  <span class="mr-2">🛡️</span> Trang quản trị
+                </RouterLink>
+                <div class="dropdown-divider"></div>
+              </template>
               <template v-if="weddingStore.weddings.length > 0">
                 <button class="dropdown-item" @click="openPlanSwitcher">
                   <span class="mr-2">🔁</span> Đổi kế hoạch

@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/authStore'
 import MainLayout from '@/components/layouts/MainLayout.vue'
-import InvitationEditorView from '@/features/invitation/views/InvitationEditorView.vue'
+import AdminLayout from '@/components/layouts/AdminLayout.vue'
 import PublicInvitationView from '@/features/invitation/views/PublicInvitationView.vue'
 
 const routes = [
@@ -100,6 +100,31 @@ const routes = [
       },
     ],
   },
+
+  {
+    path: '/admin',
+    component: AdminLayout,
+    meta: { requiresAuth: true, requiresAdmin: true },
+    children: [
+      {
+        path: '',
+        name: 'admin-dashboard',
+        component: () => import('@/features/admin/views/AdminDashboardView.vue'),
+      },
+
+      {
+        path: 'users',
+        name: 'admin-users',
+        component: () => import('@/features/admin/views/AdminUsersView.vue'),
+      },
+
+      {
+        path: 'weddings',
+        name: 'admin-weddings',
+        component: () => import('@/features/admin/views/AdminWeddingsView.vue'),
+      },
+    ],
+  },
 ]
 
 const router = createRouter({
@@ -119,8 +144,14 @@ router.beforeEach(async (to) => {
     }
   }
 
-  if (to.meta.guestOnly && authStore.isAuthenticated) {
+  if (to.meta.requiresAdmin && authStore.currentUser?.systemRole !== 'ADMIN') {
     return { name: 'welcome' }
+  }
+
+  if (to.meta.guestOnly && authStore.isAuthenticated) {
+    return authStore.currentUser?.systemRole === 'ADMIN'
+      ? { name: 'admin-dashboard' }
+      : { name: 'welcome' }
   }
 })
 

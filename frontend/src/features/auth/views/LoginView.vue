@@ -64,7 +64,11 @@ async function submitLogin() {
     })
 
     const redirectPath =
-      typeof route.query.redirect === 'string' ? route.query.redirect : '/welcome'
+      authStore.currentUser?.systemRole === 'ADMIN'
+        ? '/admin'
+        : typeof route.query.redirect === 'string'
+          ? route.query.redirect
+          : '/welcome'
 
     await router.push(redirectPath)
   } catch (error) {
