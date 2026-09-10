@@ -20,6 +20,7 @@ buildNumber.properties
 *.jks
 application-dev.yml
 application-dev.properties
+application-local.properties
 
 # =========================
 # 2. FRONTEND (VUEJS)
@@ -45,6 +46,9 @@ lerna-debug.log*
 # Environment variables
 .env.local
 .env.*.local
+.env
+.env.*
+!.env.example
 
 # Caches
 .npm

@@ -113,9 +113,23 @@ const unpublish = async () => {
   }
 }
 
-const copyLink = () => {
-  navigator.clipboard.writeText(`http://localhost:5173/invite/${invitation.publicSlug}`)
-  alert('Đã sao chép link!')
+const getInvitationUrl = (publicSlug) => {
+  if (!publicSlug) return ''
+  return `${window.location.origin}/invite/${publicSlug}`
+}
+
+const copyLink = async () => {
+  const invitationUrl = getInvitationUrl(invitation.publicSlug)
+
+  if (!invitationUrl) return
+
+  try {
+    await navigator.clipboard.writeText(invitationUrl)
+    alert('Đã sao chép link!')
+  } catch (error) {
+    console.error('Không thể sao chép link thiệp:', error)
+    alert('Không thể sao chép link. Vui lòng thử lại.')
+  }
 }
 
 const handleCoverSelected = async (file) => {
@@ -209,6 +223,7 @@ const handleCoverCleared = async () => {
     <InvitationPublishModal
       :show="showPublishModal"
       :public-slug="invitation.publicSlug"
+      :public-url="getInvitationUrl(invitation.publicSlug)"
       @close="showPublishModal = false"
       @copy="copyLink"
     />

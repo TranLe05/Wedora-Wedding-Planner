@@ -1,9 +1,17 @@
 <script setup>
+import { computed } from 'vue'
 import { X, Copy } from 'lucide-vue-next'
 
-defineProps({
+const props = defineProps({
   show: { type: Boolean, required: true },
   publicSlug: { type: String, default: '' },
+  publicUrl: { type: String, default: '' },
+})
+
+const invitationUrl = computed(() => {
+  if (props.publicUrl) return props.publicUrl
+  if (!props.publicSlug) return ''
+  return `${window.location.origin}/invite/${props.publicSlug}`
 })
 
 defineEmits(['close', 'copy'])
@@ -19,7 +27,7 @@ defineEmits(['close', 'copy'])
         <p class="text-muted mb-6">Giờ bạn có thể chia sẻ thiệp mời với mọi người rồi!</p>
 
         <div class="link-box">
-          <span class="link-text">http://localhost:5173/invite/{{ publicSlug }}</span>
+          <span class="link-text">{{ invitationUrl }}</span>
           <button @click="$emit('copy')" class="btn-copy"><Copy size="14" /> Sao chép</button>
         </div>
       </div>
