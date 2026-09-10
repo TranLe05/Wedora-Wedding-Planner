@@ -34,4 +34,6 @@ build/
 
 ### local ###
 .env
+.env.*
+!.env.example
 application-local.properties
