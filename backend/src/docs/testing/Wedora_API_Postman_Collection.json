@@ -1,0 +1,385 @@
+{
+  "info": {
+    "name": "Wedora - Core API Tests",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "email",
+      "value": "test_{{timestamp}}@example.com"
+    },
+    {
+      "key": "password",
+      "value": "Test@123456"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "weddingId",
+      "value": ""
+    },
+    {
+      "key": "memberId",
+      "value": ""
+    },
+    {
+      "key": "taskId",
+      "value": ""
+    },
+    {
+      "key": "groupId",
+      "value": ""
+    },
+    {
+      "key": "guestId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Postman Test User\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"confirmPassword\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Register returns 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Login returns 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "if (json.accessToken) pm.collectionVariables.set('accessToken', json.accessToken);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Current user",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/users/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "me"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Current user returns 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Create wedding",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"weddingName\": \"Postman Wedding\",\n  \"weddingDate\": \"2026-12-20\",\n  \"weddingTime\": \"18:00\",\n  \"location\": \"Postman Test Venue\",\n  \"style\": \"Elegant\",\n  \"totalBudget\": 100000000,\n  \"guestCountEst\": 100\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/weddings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "weddings"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Create wedding returns 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "if (json.id) pm.collectionVariables.set('weddingId', json.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. List wedding members",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/weddings/{{weddingId}}/members",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "weddings",
+            "{{weddingId}}",
+            "members"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Members returns 200', () => pm.response.to.have.status(200));",
+              "const json = pm.response.json();",
+              "if (Array.isArray(json) && json.length) pm.collectionVariables.set('memberId', json[0].id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Create assigned task",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Postman assigned task\",\n  \"category\": \"venue\",\n  \"priority\": \"HIGH\",\n  \"assignedMemberId\": {{memberId}},\n  \"deadline\": \"2026-11-01\",\n  \"status\": \"TODO\",\n  \"note\": \"API test\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/weddings/{{weddingId}}/tasks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "weddings",
+            "{{weddingId}}",
+            "tasks"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Create task returns 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('Task has assigned member', () => pm.expect(json.assignedMemberId).to.eql(Number(pm.collectionVariables.get('memberId'))));",
+              "if (json.id) pm.collectionVariables.set('taskId', json.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Create guest group",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Group\",\n  \"description\": \"API test group\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/weddings/{{weddingId}}/guest-groups",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "weddings",
+            "{{weddingId}}",
+            "guest-groups"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Create group returns 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "if (json.id) pm.collectionVariables.set('groupId', json.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Create guest with group",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{accessToken}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Postman Guest\",\n  \"phone\": \"0900000000\",\n  \"side\": \"COMMON\",\n  \"groupId\": {{groupId}},\n  \"tableId\": null,\n  \"note\": \"API test\",\n  \"isInvitationSent\": false\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/weddings/{{weddingId}}/guests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "weddings",
+            "{{weddingId}}",
+            "guests"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Create guest returns 201', () => pm.response.to.have.status(201));",
+              "const json = pm.response.json();",
+              "pm.test('Guest has group', () => pm.expect(json.groupId).to.eql(Number(pm.collectionVariables.get('groupId'))));",
+              "if (json.id) pm.collectionVariables.set('guestId', json.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Unauthenticated request",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Unauthenticated request is rejected', () => pm.expect([401,403]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
