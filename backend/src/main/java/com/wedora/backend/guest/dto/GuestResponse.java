@@ -8,6 +8,7 @@ public record GuestResponse(
         String phone,
         GuestSide side,
         Long groupId,
+        String groupName,
         Long tableId,
         String tableName,
         String note,

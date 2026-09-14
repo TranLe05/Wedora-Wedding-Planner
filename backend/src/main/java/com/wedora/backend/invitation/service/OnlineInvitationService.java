@@ -35,20 +35,60 @@ public class OnlineInvitationService {
         accessService.requireEditor(weddingId, userId);
         Wedding wedding = accessService.getWeddingEntityById(weddingId);
 
-        return invitationRepository.findByWeddingId(weddingId).orElseGet(() -> {
-            OnlineInvitation draft = new OnlineInvitation();
-            draft.setWedding(wedding);
-            draft.setTemplateKey("TEMPLATE_01");
-            draft.setTitle(wedding.getWeddingName());
-            draft.setMessage("Trân trọng kính mời...");
-            draft.setPublicSlug(UUID.randomUUID().toString());
-            draft.setDate(wedding.getWeddingDate());
-            draft.setTime(wedding.getWeddingTime());
-            draft.setLocation(wedding.getLocation());
-            draft.setCustomData("{}");
-            draft.setStatus(OnlineInvitationStatus.DRAFT);
-            return invitationRepository.save(draft);
-        });
+        return invitationRepository.findByWeddingId(weddingId)
+                .map(existing -> backfillFromWedding(existing, wedding))
+                .orElseGet(() -> createDraft(wedding));
+    }
+
+    private OnlineInvitation createDraft(Wedding wedding) {
+        OnlineInvitation draft = new OnlineInvitation();
+        draft.setWedding(wedding);
+        draft.setTemplateKey("TEMPLATE_01");
+        draft.setTitle(wedding.getWeddingName());
+        draft.setMessage("Trân trọng kính mời...");
+        draft.setPublicSlug(UUID.randomUUID().toString());
+        draft.setDate(wedding.getWeddingDate());
+        draft.setTime(wedding.getWeddingTime());
+        draft.setLocation(wedding.getLocation());
+        draft.setCoverImageUrl(wedding.getCoupleAvatarUrl());
+        draft.setCustomData("{}");
+        draft.setStatus(OnlineInvitationStatus.DRAFT);
+        return invitationRepository.save(draft);
+    }
+
+    private OnlineInvitation backfillFromWedding(OnlineInvitation invitation, Wedding wedding) {
+        if (invitation.getStatus() != OnlineInvitationStatus.DRAFT) {
+            return invitation;
+        }
+
+        boolean changed = false;
+
+        if (isBlank(invitation.getTitle())) {
+            invitation.setTitle(wedding.getWeddingName());
+            changed = true;
+        }
+        if (invitation.getDate() == null) {
+            invitation.setDate(wedding.getWeddingDate());
+            changed = true;
+        }
+        if (invitation.getTime() == null) {
+            invitation.setTime(wedding.getWeddingTime());
+            changed = true;
+        }
+        if (isBlank(invitation.getLocation())) {
+            invitation.setLocation(wedding.getLocation());
+            changed = true;
+        }
+        if (isBlank(invitation.getCoverImageUrl()) && isBlank(invitation.getCoverImagePublicId())) {
+            invitation.setCoverImageUrl(wedding.getCoupleAvatarUrl());
+            changed = true;
+        }
+
+        return changed ? invitationRepository.save(invitation) : invitation;
+    }
+
+    private boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     @Transactional
@@ -106,7 +146,7 @@ public class OnlineInvitationService {
         return invitationMapper.toResponse(inv);
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public OnlineInvitationResponse getInvitationByWedding(Long weddingId, Long userId) {
         com.wedora.backend.membership.entity.WeddingMember member = accessService.requireMember(weddingId, userId);
 

@@ -38,6 +38,7 @@ const invitation = reactive({
   customData: '{}',
   status: 'DRAFT',
   version: 0,
+  coverImageUrl: '',
 })
 
 const customDataObj = reactive({
@@ -49,20 +50,25 @@ const customDataObj = reactive({
 
 onMounted(async () => {
   try {
-    if (!weddingStore.selectedWedding) {
-      const wedding = await weddingStore.fetchWedding(weddingId)
-      weddingStore.setActiveWedding(wedding, wedding.myRole)
-    }
+    const wedding = await weddingStore.fetchWedding(weddingId)
+    weddingStore.setActiveWedding(wedding, wedding.myRole)
 
     const response = await invitationApi.getInvitation(weddingId)
-    Object.assign(invitation, response.data)
+    Object.assign(invitation, response.data || {})
+
     if (invitation.customData && invitation.customData !== '{}') {
-      Object.assign(customDataObj, JSON.parse(invitation.customData))
+      try {
+        Object.assign(customDataObj, JSON.parse(invitation.customData))
+      } catch (error) {
+        console.warn('customData không hợp lệ:', error)
+      }
     }
 
-    if (!invitation.title) {
-      invitation.title = weddingStore.selectedWedding?.weddingName || ''
-    }
+    invitation.title = invitation.title || wedding?.weddingName || ''
+    invitation.displayDate = invitation.displayDate || wedding?.weddingDate || ''
+    invitation.displayTime = invitation.displayTime || wedding?.weddingTime || ''
+    invitation.displayLocation = invitation.displayLocation || wedding?.location || ''
+    invitation.coverImageUrl = invitation.coverImageUrl || wedding?.coupleAvatarUrl || ''
   } catch (error) {
     console.error('Lỗi tải thiệp:', error)
     if (error.response?.status === 403 || error.response?.status === 404) {

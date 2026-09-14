@@ -1038,9 +1038,12 @@
   color: var(--foreground);
 }
 
-.group-row span:not(.group-row-icon) {
+.group-description {
+  margin: 0;
   font-size: 11px;
+  line-height: 1.45;
   color: var(--muted-foreground);
+  overflow-wrap: anywhere;
 }
 
 .group-create-form {

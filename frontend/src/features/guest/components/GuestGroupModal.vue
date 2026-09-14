@@ -72,7 +72,9 @@ const createGroup = async () => {
               <span class="group-row-icon">👥</span>
               <div>
                 <strong>{{ group.name }}</strong>
-                <span v-if="group.description">{{ group.description }}</span>
+                <p class="group-description">
+                  {{ group.description || '' }}
+                </p>
               </div>
             </div>
           </div>
